@@ -69,7 +69,13 @@ function showClasses() {
   document.querySelector(".step-count").textContent = "01 / 03";
   content.className = "card-grid";
   content.innerHTML = "";
-  data.forEach(item => content.appendChild(card({
+
+if (!data.length) {
+  empty("Study materials are being added. Please check back soon.");
+  return;
+}
+
+data.forEach(item => content.appendChild(card({
     icon:item.icon, title:item.name, subtitle:item.subtitle,
     action:() => showSubjects(item)
   })));
