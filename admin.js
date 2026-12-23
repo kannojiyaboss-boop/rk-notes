@@ -198,5 +198,180 @@ document.getElementById("resourceForm").addEventListener("submit", async event =
   message("Resource added and published successfully.");
   await refreshOptions();
 });
+async function loadManageRecords() {
+  const container = document.getElementById("manageRecords");
+  container.innerHTML = "<p>Loading records...</p>";
 
+  const tables = [
+    ["classes", "Classes"],
+    ["subjects", "Subjects"],
+    ["chapters", "Chapters"],
+    ["materials", "Resources"]
+  ];
+
+  let html = "";
+
+  for (const [table, heading] of tables) {
+    const { data, error } = await supabaseClient
+      .from(table)
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      container.innerHTML = "<p>Could not load records: " +
+        error.message + "</p>";
+      return;
+    }
+
+    html += `<div class="admin-section">
+      <h3>${heading}</h3>`;
+
+    if (!data.length) {
+      html += "<p>No records found.</p>";
+    }
+
+    data.forEach(record => {
+      const title = record.name || record.title || "Untitled";
+      const details = table === "materials"
+        ? record.resource_type
+        : "";
+
+      html += `
+        <div style="padding:12px; margin:10px 0; border:1px solid #444; border-radius:8px;">
+          <strong>${escapeAdminText(title)}</strong>
+          <p>${escapeAdminText(details || "")}</p>
+          <p>Status: ${record.is_published ? "Published" : "Unpublished"}</p>
+
+          <button data-action="edit" data-table="${table}" data-id="${record.id}">Edit</button>
+          <button data-action="toggle" data-table="${table}" data-id="${record.id}">
+            ${record.is_published ? "Unpublish" : "Publish"}
+          </button>
+          <button data-action="delete" data-table="${table}" data-id="${record.id}">Delete</button>
+        </div>`;
+    });
+
+    html += "</div>";
+  }
+
+  container.innerHTML = html;
+}
+
+function escapeAdminText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+document.getElementById("manageRecords").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const table = button.dataset.table;
+  const id = Number(button.dataset.id);
+  const action = button.dataset.action;
+
+  if (action === "toggle") {
+    const { data, error } = await supabaseClient
+      .from(table)
+      .select("is_published")
+      .eq("id", id)
+      .single();
+
+    if (error) {
+      message(error.message, true);
+      return;
+    }
+
+    const { error: updateError } = await supabaseClient
+      .from(table)
+      .update({ is_published: !data.is_published })
+      .eq("id", id);
+
+    if (updateError) {
+      message(updateError.message, true);
+      return;
+    }
+
+    message("Publication status updated.");
+    await loadManageRecords();
+    return;
+  }
+
+  if (action === "delete") {
+    if (!confirm("Are you sure you want to delete this record?")) return;
+
+    const { error } = await supabaseClient
+      .from(table)
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      message("Could not delete. Remove its child records first, if any. " + error.message, true);
+      return;
+    }
+
+    message("Record deleted successfully.");
+    await refreshOptions();
+    await loadManageRecords();
+    return;
+  }
+
+  if (action === "edit") {
+    const { data: record, error } = await supabaseClient
+      .from(table)
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (error) {
+      message(error.message, true);
+      return;
+    }
+
+    const title = record.name || record.title || "";
+    const newTitle = prompt("Enter the new name or title:", title);
+    if (newTitle === null || !newTitle.trim()) return;
+
+    const updates = {
+      [table === "materials" ? "title" : "name"]: newTitle.trim()
+    };
+
+    const newOrder = prompt("Enter display order:", record.sort_order ?? 1);
+    if (newOrder === null) return;
+
+    updates.sort_order = Math.max(0, Number(newOrder) || 0);
+
+    if (table === "materials") {
+      const newType = prompt("Enter resource type:", record.resource_type || "");
+      if (newType === null || !newType.trim()) return;
+
+      const newUrl = prompt("Enter destination URL:", record.destination_url || "");
+      if (newUrl === null || !/^https?:\\/\\//i.test(newUrl.trim())) {
+        message("Please enter a valid HTTP or HTTPS URL.", true);
+        return;
+      }
+
+      updates.resource_type = newType.trim();
+      updates.destination_url = newUrl.trim();
+    }
+
+    const { error: updateError } = await supabaseClient
+      .from(table)
+      .update(updates)
+      .eq("id", id);
+
+    if (updateError) {
+      message("Could not update record: " + updateError.message, true);
+      return;
+    }
+
+    message("Record updated successfully.");
+    await refreshOptions();
+    await loadManageRecords();
+  }
+});
 checkAdmin();
