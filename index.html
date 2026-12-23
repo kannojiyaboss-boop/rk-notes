@@ -1,50 +1,308 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="RK NOTES — organised study materials for Maharashtra State Board students.">
-  <title>RK NOTES | Study Materials</title>
+
+  <meta name="description" content="RK NOTES - Study materials, notes, previous year questions and exam practice for Maharashtra State Board students.">
+
+  <title>RK NOTES | Learn • Practice • Achieve</title>
+
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* ===== RK NOTES BRANDING ===== */
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 190px;
+      max-width: 55vw;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .header-tag {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+
+    /* ===== HOMEPAGE HERO ===== */
+
+    .hero {
+      padding-top: 35px;
+      padding-bottom: 25px;
+    }
+
+    .hero h1 {
+      line-height: 1.15;
+    }
+
+    .hero-copy {
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* ===== FOOTER ===== */
+
+    .site-footer {
+      margin-top: 65px;
+      padding: 35px 0 22px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .footer-brand {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .footer-description {
+      max-width: 550px;
+      line-height: 1.7;
+      opacity: 0.8;
+    }
+
+    .footer-links-heading {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 25px 0 12px;
+    }
+
+    .footer-socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .footer-socials a {
+      display: inline-block;
+      padding: 10px 15px;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 9px;
+      text-decoration: none;
+      color: inherit;
+      font-size: 13px;
+      transition: 0.2s ease;
+    }
+
+    .footer-socials a:hover {
+      border-color: #8b9cff;
+      background: rgba(139,156,255,0.1);
+    }
+
+    .disclaimer {
+      margin-top: 28px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.025);
+    }
+
+    .disclaimer h3 {
+      font-size: 14px;
+      margin: 0 0 10px;
+      letter-spacing: 1px;
+    }
+
+    .disclaimer p {
+      font-size: 12px;
+      line-height: 1.8;
+      opacity: 0.8;
+      margin: 0;
+    }
+
+    .footer-bottom {
+      margin-top: 24px;
+      padding-top: 17px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 600px) {
+      .site-header {
+        gap: 10px;
+      }
+
+      .brand-logo {
+        width: 155px;
+      }
+
+      .header-tag {
+        font-size: 9px;
+        letter-spacing: 1px;
+      }
+
+      .hero {
+        padding-top: 25px;
+      }
+
+      .footer-socials {
+        gap: 9px;
+      }
+
+      .footer-socials a {
+        padding: 9px 11px;
+        font-size: 12px;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
+  <!-- HEADER -->
   <header class="site-header">
     <a class="brand" href="#" aria-label="RK NOTES home" id="homeLink">
-      <span class="brand-mark">RK</span>
-      <span><strong>RK NOTES</strong><small>LEARN • PRACTICE • ACHIEVE</small></span>
+      <img
+        src="rk-notes-logo.png"
+        alt="RK NOTES"
+        class="brand-logo"
+      >
     </a>
+
     <span class="header-tag">MAHARASHTRA BOARD</span>
   </header>
 
   <main class="container">
+
+    <!-- HERO SECTION -->
     <section class="hero">
       <p class="eyebrow">YOUR STUDY SPACE</p>
-      <h1>Prepare better.<br><span>One chapter at a time.</span></h1>
-      <p class="hero-copy">Choose your class, explore subjects and find the study material you need.</p>
+
+      <h1>
+        Prepare better.<br>
+        <span>One chapter at a time.</span>
+      </h1>
+
+      <p class="hero-copy">
+        Choose your class, explore subjects and find the study material you need.
+      </p>
     </section>
 
+    <!-- BREADCRUMBS -->
     <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb">
       <span class="crumb current">Home</span>
     </nav>
 
+    <!-- STUDENT CONTENT -->
     <section id="app" aria-live="polite">
+
       <div class="section-heading">
-        <div><p class="eyebrow">GET STARTED</p><h2>Choose your class</h2></div>
+        <div>
+          <p class="eyebrow">GET STARTED</p>
+          <h2>Choose your class</h2>
+        </div>
+
         <span class="step-count">01 / 03</span>
       </div>
+
       <div id="content" class="card-grid"></div>
+
     </section>
 
+    <!-- FOOTER -->
     <footer class="site-footer">
+
       <div class="footer-brand">RK NOTES</div>
-      <p>Study resources organised for Maharashtra State Board students.</p>
-      <small>© <span id="year"></span> RK NOTES. All rights reserved.</small>
+
+      <p class="footer-description">
+        Your independent educational platform for Maharashtra State Board
+        students. Learn, practise and prepare with organised study materials.
+      </p>
+
+      <!-- SOCIAL MEDIA -->
+      <h3 class="footer-links-heading">CONNECT WITH US</h3>
+
+      <div class="footer-socials">
+
+        <a
+          href="https://youtube.com/@rknotesofficiall?si=eIVVqvitb7a_K9Nc"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          YouTube
+        </a>
+
+        <a
+          href="https://www.instagram.com/its.rknotes?utm_source=ig_web_button_share_sheet&gwpx=ZDNlZDc0MzIxNw=="
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Instagram
+        </a>
+
+        <a
+          href="https://t.me/TEAMFIGHTBACK/171"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Telegram
+        </a>
+
+        <a
+          href="https://t.me/StudentsHelp_04bot"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Contact Us
+        </a>
+
+      </div>
+
+      <!-- DISCLAIMER -->
+      <div class="disclaimer">
+
+        <h3>DISCLAIMER</h3>
+
+        <p>
+          RK NOTES is an independent educational platform prepared for
+          Maharashtra State Board students to support their studies and
+          examination practice.
+
+          RK NOTES is not an official publication of the Maharashtra State
+          Board of Secondary and Higher Secondary Education (MSBSHSE).
+          It is not affiliated with, endorsed by, or sponsored by MSBSHSE
+          or any government body.
+        </p>
+
+      </div>
+
+      <!-- COPYRIGHT -->
+      <div class="footer-bottom">
+        <small>
+          © <span id="year"></span> RK NOTES. All rights reserved.
+        </small>
+      </div>
+
     </footer>
+
   </main>
+
+  <!-- EXISTING APPLICATION SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="data.js"></script>
-<script src="supabase-config.js"></script>
-<script src="app.js"></script>
+  <script src="data.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+
 </body>
 </html>
