@@ -372,7 +372,6 @@ document.getElementById("manageRecords").addEventListener("click", async event =
     message("Record updated successfully.");
     await refreshOptions();
   await loadManageRecords();
-    await loadManageRecords();
   }
 });
 checkAdmin();
