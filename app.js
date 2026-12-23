@@ -164,4 +164,54 @@ document.getElementById("homeLink").addEventListener("click", event => {
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
-showClasses();
+async function loadDatabaseContent() {
+  try {
+    const { data: rows, error } = await supabaseClient
+      .from("classes")
+      .select(`
+        id, name, sort_order,
+        subjects (
+          id, name, sort_order,
+          chapters (
+            id, name, sort_order,
+            materials (
+              id, title, resource_type, destination_url, sort_order
+            )
+          )
+        )
+      `)
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true });
+
+    if (error) throw error;
+
+    data = (rows || []).map(cls => ({
+      id: String(cls.id),
+      name: cls.name,
+      subtitle: cls.name.toLowerCase().includes("10")
+        ? "SSC · Maharashtra State Board"
+        : "HSC · Maharashtra State Board",
+      icon: cls.name.match(/\d+/)?.[0] || "▣",
+      subjects: (cls.subjects || []).map(subject => ({
+        id: String(subject.id),
+        name: subject.name,
+        chapters: (subject.chapters || []).map(chapter => ({
+          id: String(chapter.id),
+          name: chapter.name,
+          resources: (chapter.materials || []).map(material => ({
+            type: material.resource_type,
+            title: material.title,
+            url: material.destination_url
+          }))
+        }))
+      }))
+    }));
+
+    showClasses();
+  } catch (error) {
+    console.error("Supabase error:", error);
+    empty("Unable to load study materials. Please try again later.");
+  }
+}
+
+loadDatabaseContent();
