@@ -10,6 +10,7 @@ const loginSection = document.getElementById("loginSection");
 const dashboard = document.getElementById("dashboard");
 const loginMessage = document.getElementById("loginMessage");
 const adminMessage = document.getElementById("adminMessage");
+const manageRecords = document.getElementById("manageRecords");
 
 function message(text, isError = false) {
   adminMessage.textContent = text;
@@ -36,7 +37,9 @@ async function checkAdmin() {
 
   loginSection.hidden = true;
   dashboard.hidden = false;
+
   await refreshOptions();
+  await loadManageRecords();
 }
 
 document.getElementById("loginForm").addEventListener("submit", async event => {
@@ -111,6 +114,7 @@ function orderValue(id) {
   return Math.max(0, Number(document.getElementById(id).value) || 0);
 }
 
+// ADD CLASS
 document.getElementById("classForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -128,8 +132,10 @@ document.getElementById("classForm").addEventListener("submit", async event => {
   event.target.reset();
   message("Class added successfully.");
   await refreshOptions();
+  await loadManageRecords();
 });
 
+// ADD SUBJECT
 document.getElementById("subjectForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -148,8 +154,10 @@ document.getElementById("subjectForm").addEventListener("submit", async event =>
   event.target.reset();
   message("Subject added successfully.");
   await refreshOptions();
+  await loadManageRecords();
 });
 
+// ADD CHAPTER
 document.getElementById("chapterForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -168,8 +176,10 @@ document.getElementById("chapterForm").addEventListener("submit", async event =>
   event.target.reset();
   message("Chapter added successfully.");
   await refreshOptions();
+  await loadManageRecords();
 });
 
+// ADD RESOURCE
 document.getElementById("resourceForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -197,10 +207,17 @@ document.getElementById("resourceForm").addEventListener("submit", async event =
   event.target.reset();
   message("Resource added and published successfully.");
   await refreshOptions();
+  await loadManageRecords();
 });
+
+// DISPLAY EXISTING RECORDS
 async function loadManageRecords() {
-  const container = document.getElementById("manageRecords");
-  container.innerHTML = "<p>Loading records...</p>";
+  if (!manageRecords) {
+    message("Management section is missing from admin.html.", true);
+    return;
+  }
+
+  manageRecords.innerHTML = "<p>Loading records...</p>";
 
   const tables = [
     ["classes", "Classes"],
@@ -218,8 +235,7 @@ async function loadManageRecords() {
       .order("sort_order", { ascending: true });
 
     if (error) {
-      container.innerHTML = "<p>Could not load records: " +
-        error.message + "</p>";
+      manageRecords.textContent = "Could not load records: " + error.message;
       return;
     }
 
@@ -232,16 +248,13 @@ async function loadManageRecords() {
 
     data.forEach(record => {
       const title = record.name || record.title || "Untitled";
-      const details = table === "materials"
-        ? record.resource_type
-        : "";
+      const details = table === "materials" ? record.resource_type : "";
 
       html += `
-        <div style="padding:12px; margin:10px 0; border:1px solid #444; border-radius:8px;">
+        <div style="padding:12px;margin:10px 0;border:1px solid #444;border-radius:8px;">
           <strong>${escapeAdminText(title)}</strong>
           <p>${escapeAdminText(details || "")}</p>
           <p>Status: ${record.is_published ? "Published" : "Unpublished"}</p>
-
           <button data-action="edit" data-table="${table}" data-id="${record.id}">Edit</button>
           <button data-action="toggle" data-table="${table}" data-id="${record.id}">
             ${record.is_published ? "Unpublish" : "Publish"}
@@ -253,7 +266,7 @@ async function loadManageRecords() {
     html += "</div>";
   }
 
-  container.innerHTML = html;
+  manageRecords.innerHTML = html;
 }
 
 function escapeAdminText(value) {
@@ -266,7 +279,8 @@ function escapeAdminText(value) {
   })[char]);
 }
 
-document.getElementById("manageRecords").addEventListener("click", async event => {
+// MANAGEMENT BUTTONS
+manageRecords.addEventListener("click", async event => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
 
@@ -274,6 +288,7 @@ document.getElementById("manageRecords").addEventListener("click", async event =
   const id = Number(button.dataset.id);
   const action = button.dataset.action;
 
+  // PUBLISH / UNPUBLISH
   if (action === "toggle") {
     const { data, error } = await supabaseClient
       .from(table)
@@ -301,6 +316,7 @@ document.getElementById("manageRecords").addEventListener("click", async event =
     return;
   }
 
+  // DELETE
   if (action === "delete") {
     if (!confirm("Are you sure you want to delete this record?")) return;
 
@@ -320,6 +336,7 @@ document.getElementById("manageRecords").addEventListener("click", async event =
     return;
   }
 
+  // EDIT
   if (action === "edit") {
     const { data: record, error } = await supabaseClient
       .from(table)
@@ -334,6 +351,7 @@ document.getElementById("manageRecords").addEventListener("click", async event =
 
     const title = record.name || record.title || "";
     const newTitle = prompt("Enter the new name or title:", title);
+
     if (newTitle === null || !newTitle.trim()) return;
 
     const updates = {
@@ -350,7 +368,8 @@ document.getElementById("manageRecords").addEventListener("click", async event =
       if (newType === null || !newType.trim()) return;
 
       const newUrl = prompt("Enter destination URL:", record.destination_url || "");
-      if (newUrl === null || !/^https?:\\/\\//i.test(newUrl.trim())) {
+
+      if (newUrl === null || !/^https?:\/\//i.test(newUrl.trim())) {
         message("Please enter a valid HTTP or HTTPS URL.", true);
         return;
       }
@@ -371,7 +390,9 @@ document.getElementById("manageRecords").addEventListener("click", async event =
 
     message("Record updated successfully.");
     await refreshOptions();
-  await loadManageRecords();
+    await loadManageRecords();
   }
 });
+
+// INITIAL CHECK
 checkAdmin();
