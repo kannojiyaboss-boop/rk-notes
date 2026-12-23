@@ -1,4 +1,9 @@
-const data = window.RK_NOTES_DATA || [];
+let data = [];
+
+const supabaseClient = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_ANON_KEY
+);
 const content = document.getElementById("content");
 const breadcrumbs = document.getElementById("breadcrumbs");
 document.getElementById("year").textContent = new Date().getFullYear();
