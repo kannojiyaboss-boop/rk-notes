@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>RK NOTES | Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">RK</span>
+    <span><strong>RK NOTES</strong><small>ADMIN PANEL</small></span>
+  </a>
+  <span class="header-tag">PRIVATE ACCESS</span>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <p class="eyebrow">RK NOTES MANAGEMENT</p>
+    <h1>Admin <span>Dashboard.</span></h1>
+    <p class="hero-copy">Manage classes, subjects, chapters and study resources.</p>
+  </section>
+
+  <section id="loginSection">
+    <h2>Admin Login</h2>
+    <form id="loginForm">
+      <p><label>Email address</label></p>
+      <input id="email" type="email" required placeholder="Admin email">
+      <p><label>Password</label></p>
+      <input id="password" type="password" required placeholder="Password">
+      <button type="submit">Login</button>
+      <p id="loginMessage"></p>
+    </form>
+  </section>
+
+  <section id="dashboard" hidden>
+    <h2>Welcome, Admin</h2>
+    <button id="logoutButton" type="button">Logout</button>
+
+    <div class="admin-section">
+      <h3>Add Class</h3>
+      <form id="classForm">
+        <input id="className" placeholder="Class name" required>
+        <input id="classOrder" type="number" placeholder="Order" value="1">
+        <button type="submit">Add Class</button>
+      </form>
+    </div>
+
+    <div class="admin-section">
+      <h3>Add Subject</h3>
+      <form id="subjectForm">
+        <select id="subjectClass" required></select>
+        <input id="subjectName" placeholder="Subject name" required>
+        <input id="subjectOrder" type="number" placeholder="Order" value="1">
+        <button type="submit">Add Subject</button>
+      </form>
+    </div>
+
+    <div class="admin-section">
+      <h3>Add Chapter</h3>
+      <form id="chapterForm">
+        <select id="chapterSubject" required></select>
+        <input id="chapterName" placeholder="Chapter name" required>
+        <input id="chapterOrder" type="number" placeholder="Order" value="1">
+        <button type="submit">Add Chapter</button>
+      </form>
+    </div>
+
+    <div class="admin-section">
+      <h3>Add Study Resource</h3>
+      <form id="resourceForm">
+        <select id="resourceChapter" required></select>
+        <input id="resourceTitle" placeholder="Resource title" required>
+        <input id="resourceType" placeholder="Resource type (PYQ, Notes, etc.)" required>
+        <input id="resourceUrl" type="url" placeholder="Destination URL" required>
+        <input id="resourceOrder" type="number" placeholder="Order" value="1">
+        <button type="submit">Add Resource</button>
+      </form>
+    </div>
+
+    <p id="adminMessage"></p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
